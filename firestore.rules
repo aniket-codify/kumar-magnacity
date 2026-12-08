@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allows website visitors to submit appointment & enquiry leads to kumarMagnacity
+    match /kumarMagnacity/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // Existing YOO ONE collection
+    match /yoooneNibm/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // Fallback rule for other project collections under Monarch Properties
+    match /{projectCollection}/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Calendar, Clock, FileText, MapPin, ShieldCheck } from 'lucide-react';
 import { projectData } from '../data/projectData';
+import { submitEnquiry } from '../firebase';
 
 const TIME_SLOTS = [
   '10:00 AM – 12:00 PM',
@@ -31,6 +32,7 @@ export default function ContactSection({ selectedConfigFromPlan = '3 BHK' }) {
   const [date, setDate] = useState(getTodayDateString());
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
   const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
@@ -38,7 +40,7 @@ export default function ContactSection({ selectedConfigFromPlan = '3 BHK' }) {
     setConfig(selectedConfigFromPlan);
   }, [selectedConfigFromPlan]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
 
@@ -58,9 +60,32 @@ export default function ContactSection({ selectedConfigFromPlan = '3 BHK' }) {
       return;
     }
 
-    const bookingRef = `KMC-${Math.floor(100000 + Math.random() * 900000)}`;
+    setLoading(true);
+
+    const leadData = {
+      name: cleanName,
+      phone: phone.trim(),
+      email: email.trim() || null,
+      configuration: config,
+      visitMode,
+      preferredDate: date,
+      preferredTimeSlot: timeSlot,
+      notes: notes.trim() || null,
+      submittedFrom: window.location.href
+    };
+
+    const result = await submitEnquiry(leadData);
+    setLoading(false);
+
+    if (!result || !result.success) {
+      setErrorMessage('We could not save your appointment right now. Please try again in a moment.');
+      return;
+    }
+
+    const bookingRef = `KMC-${result.id.slice(0, 6).toUpperCase()}`;
     const record = {
       ref: bookingRef,
+      firestoreId: result.id,
       name: cleanName,
       phone: phone.trim(),
       email: email.trim() || 'Not provided',
@@ -320,8 +345,9 @@ export default function ContactSection({ selectedConfigFromPlan = '3 BHK' }) {
                   className="btn btn-gold"
                   style={{ width: '100%', marginTop: '6px' }}
                   id="submitAppointmentBtn"
+                  disabled={loading}
                 >
-                  <Calendar size={16} /> Confirm Appointment Slot
+                  <Calendar size={16} /> {loading ? 'Scheduling Appointment...' : 'Confirm Appointment Slot'}
                 </button>
 
                 <p style={{ fontSize: '11.5px', color: 'var(--text-light-muted)', textAlign: 'center', marginTop: '12px' }}>
