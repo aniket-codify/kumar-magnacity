@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & local files
+.env
+.env.local
+.env.*.local
+*.local
+
+# Build output (built cleanly in GitHub Actions)
+dist/
+dist-ssr/
+
+# Editor & AI directories
+.gemini/
+.vscode/
+.idea/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Raw / internal marketing source files (selected assets live in public/assets/)
+CP KIT/
+*.docx
+*.xlsx
+*.pdf
+*.mp4
+Booster.jpeg
+FOS.jpeg
+CP Ladder.png
+Magna Fest - KV*.jpeg
+Pillar Creative *.png
+WhatsApp Image *.jpeg
